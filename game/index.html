@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidebound Duels - an open-hand card duel</title>
+<link rel="stylesheet" href="css/table.css">
+</head>
+<body>
+<canvas id="backdrop"></canvas>
+
+<section id="screen-title" class="screen active">
+  <h1 class="game-logo">TIDEBOUND<br>DUELS</h1>
+  <p class="tagline">An open-hand card duel across three lanes. The Warden shows
+    every card it holds, so every round is a read: <b>counter its suit,
+    claim its lane, break its life total.</b></p>
+  <div class="hero-fan" id="hero-fan"></div>
+  <div class="suit-cycle">
+    <span class="tide">≋ Tide</span><span class="arrow">douses</span>
+    <span class="ember">♨ Ember</span><span class="arrow">burns</span>
+    <span class="gale">༄ Gale</span><span class="arrow">scatters</span>
+    <span class="tide">≋ Tide</span>
+  </div>
+  <div class="difficulty-row">
+    <span class="label">Face the Warden:</span>
+    <button class="ghost" data-difficulty="calm">Calm · 20 life</button>
+    <button data-difficulty="storm">Storm · 24 life</button>
+    <button class="ghost" data-difficulty="tempest">Tempest · 26 life</button>
+  </div>
+  <div class="howto">
+    <div><b>1 · Spend energy, claim lanes</b>
+      Energy grows each round. Play units into the Reef, the Steps or the
+      Perch; each lane favors one suit at +1. Spells resolve at once.</div>
+    <div><b>2 · Read the open hand</b>
+      The Warden's cards and its intent are face up. The winning suit
+      fights at +2, so bait a lane, then counter the card it must play.</div>
+    <div><b>3 · Clash and combo</b>
+      Stronger lane cards deal the difference; open lanes hit for full.
+      Two of a suit is Harmony (+2), rising costs are a Crescendo.</div>
+  </div>
+  <p class="keys-hint">Mouse: click a card, then a lane · Keys: 1-5 select,
+    Q W E play to a lane, Enter end turn, M mute, R restart</p>
+</section>
+
+<section id="screen-table" class="screen">
+  <div class="side-bar">
+    <div class="fighter-name">♨ THE WARDEN<span class="sub">open hand · read and counter</span></div>
+    <div class="life-wrap" id="foe-life">
+      <span class="life-heart">♥</span><span class="life-num">24</span>
+      <div class="life-track"><div class="life-fill"></div></div>
+      <span class="shield-num"></span>
+    </div>
+    <div class="energy" id="foe-energy"></div>
+    <span class="deck-count" id="foe-deck">Deck 25</span>
+    <span id="intent"></span>
+  </div>
+  <div id="foe-hand"></div>
+
+  <div id="lanes">
+    <div class="lane" data-lane="0">
+      <div class="lane-name">≋ Sunken Reef</div>
+      <div class="lane-hint">Tide cards fight at +1 here</div>
+      <div class="slot foe"></div>
+      <div class="vs"></div>
+      <div class="slot player"></div>
+    </div>
+    <div class="lane" data-lane="1">
+      <div class="lane-name">♨ Ashen Steps</div>
+      <div class="lane-hint">Ember cards fight at +1 here</div>
+      <div class="slot foe"></div>
+      <div class="vs"></div>
+      <div class="slot player"></div>
+    </div>
+    <div class="lane" data-lane="2">
+      <div class="lane-name">༄ Sky Perch</div>
+      <div class="lane-hint">Gale cards fight at +1 here</div>
+      <div class="slot foe"></div>
+      <div class="vs"></div>
+      <div class="slot player"></div>
+    </div>
+  </div>
+
+  <div id="player-hand"></div>
+  <div id="table-foot">
+    <div>
+      <div id="round-label">Round 1 of 9</div>
+      <div id="phase-label">Your move</div>
+      <div class="side-bar" style="margin-top:6px">
+        <div class="fighter-name">YOU<span class="sub">banner of the tide</span></div>
+        <div class="life-wrap" id="player-life">
+          <span class="life-heart">♥</span><span class="life-num">24</span>
+          <div class="life-track"><div class="life-fill"></div></div>
+          <span class="shield-num"></span>
+        </div>
+        <div class="energy" id="player-energy"></div>
+        <span class="deck-count" id="player-deck">Deck 25</span>
+      </div>
+    </div>
+    <div id="log"></div>
+    <div class="turn-controls">
+      <button id="end-turn">End turn ⚔</button>
+      <button id="mulligan" class="ghost">Redraw hand (once)</button>
+    </div>
+  </div>
+</section>
+
+<section id="screen-end" class="screen">
+  <h1 class="end-title win" id="end-title">VICTORY</h1>
+  <p class="end-reason" id="end-reason"></p>
+  <div class="hero-fan" id="end-fan"></div>
+  <div class="end-stats">
+    <div><b id="stat-rounds">0</b><span>ROUNDS</span></div>
+    <div><b id="stat-damage">0</b><span>DAMAGE DEALT</span></div>
+    <div><b id="stat-combo">0</b><span>BEST COMBO</span></div>
+    <div><b id="stat-life">0</b><span>LIFE LEFT</span></div>
+  </div>
+  <div class="difficulty-row">
+    <button id="play-again">Duel again</button>
+    <button id="back-title" class="ghost">Title screen</button>
+  </div>
+</section>
+
+<div id="banner"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

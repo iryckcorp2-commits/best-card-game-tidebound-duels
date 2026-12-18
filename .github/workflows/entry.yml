@@ -1,0 +1,73 @@
+name: makefun-entry
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download the bounty kit
+        run: |
+          curl -fsSL -o /tmp/kit.tar.gz https://make.fun/c/best-card-game-20261218-0000/kit
+          mkdir -p /tmp/kit && tar -xzf /tmp/kit.tar.gz -C /tmp/kit --strip-components=1
+      - name: Write wallet keypair
+        env:
+          MAKEFUN_WALLET_JSON: ${{ secrets.MAKEFUN_WALLET_JSON }}
+        run: |
+          printf '%s' "$MAKEFUN_WALLET_JSON" > /tmp/wallet.json
+          chmod 600 /tmp/wallet.json
+      - name: Bundle the build transcripts
+        run: |
+          cd /tmp/kit
+          node cli/makefun.mjs bundle \
+            --repo "$GITHUB_WORKSPACE" \
+            --no-discover \
+            --session "$GITHUB_WORKSPACE/.makefun/session.jsonl" \
+            --session "$GITHUB_WORKSPACE/.makefun/session-workflow.jsonl" \
+            --session "$GITHUB_WORKSPACE/.makefun/session-submit.jsonl" \
+            --parent-session "$GITHUB_WORKSPACE/.makefun/parent-session.jsonl" \
+            --parent-session "$GITHUB_WORKSPACE/.makefun/parent-session-submit.jsonl" \
+            --prompt-file "$GITHUB_WORKSPACE/.makefun/prompt.txt" \
+            --prompt-origin handed-off \
+            --prompt-via "Leo approval handed off by parent agent to builder subagent" \
+            --system-prompt "$GITHUB_WORKSPACE/.makefun/system-prompt.md" \
+            --provider meta \
+            --model muse-spark-1.3 \
+            --muse-usage "$GITHUB_WORKSPACE/.makefun/muse-usage.jsonl" \
+            --mcp none \
+            --effort default \
+            --instructions none \
+            --out /tmp/bundle.tar.gz
+      - name: Check the entry
+        env:
+          MAKEFUN_API_KEY: ${{ secrets.MAKEFUN_API_KEY }}
+        run: |
+          cd /tmp/kit
+          node cli/makefun.mjs check \
+            --repo "$GITHUB_WORKSPACE" \
+            --commit "${{ github.sha }}" \
+            --transcripts /tmp/bundle.tar.gz \
+            --json | tee /tmp/check.json
+          python3 -c "import json,sys; d=json.load(open('/tmp/check.json')); print('failed:', d.get('failed')); sys.exit(0 if not d.get('failed') else 1)"
+      - name: Submit the entry
+        env:
+          MAKEFUN_API_KEY: ${{ secrets.MAKEFUN_API_KEY }}
+        run: |
+          cd /tmp/kit
+          node cli/makefun.mjs submit \
+            --competition best-card-game-20261218-0000 \
+            --repo-url "https://github.com/${{ github.repository }}" \
+            --commit "${{ github.sha }}" \
+            --title "Tidebound Duels, an open-hand card duel" \
+            --bundle /tmp/bundle.tar.gz \
+            --keypair /tmp/wallet.json \
+            --api-key "$MAKEFUN_API_KEY"
